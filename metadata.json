@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix NOVA IPTV",
+  "description": "Plateforme premium d\u0027abonnements IPTV sous licence – Streaming 4K Ultra HD, chaînes internationales et VOD sur tous vos écrans.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
