@@ -192,12 +192,20 @@ service cloud.firestore {
         data.updatedAt == request.time;
     }
 
-    function isValidAdmin(data) {
+    function isValidAdminCreate(data) {
       return data.keys().hasAll(['email', 'role', 'createdAt']) &&
         data.keys().hasOnly(['email', 'role', 'createdAt']) &&
         data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
         data.role == 'admin' &&
         data.createdAt == request.time;
+    }
+
+    function isValidAdminUpdate(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
     }
 
     // Publicly readable subscription catalog
@@ -288,8 +296,8 @@ service cloud.firestore {
     match /admins/{adminId} {
       allow get: if isValidId(adminId) && isVerifiedUser() && (request.auth.uid == adminId || isAdmin());
       allow list: if isAdmin();
-      allow create: if isAdmin() && isValidId(adminId) && isValidAdmin(incoming());
-      allow update: if isAdmin() && isValidId(adminId) && isValidAdmin(incoming()) &&
+      allow create: if isAdmin() && isValidId(adminId) && isValidAdminCreate(incoming());
+      allow update: if isAdmin() && isValidId(adminId) && isValidAdminUpdate(incoming()) &&
         incoming().createdAt == existing().createdAt &&
         incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
       allow delete: if isAdmin() && isValidId(adminId);

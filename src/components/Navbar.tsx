@@ -1,5 +1,17 @@
 import React, { useState } from 'react';
-import { Tv, Globe, ShoppingCart, User, Menu, X } from 'lucide-react';
+import {
+  Tv,
+  Globe,
+  ShoppingCart,
+  User,
+  Menu,
+  X,
+  Download,
+  MessageSquare,
+  Video,
+  FolderOpen,
+  ClipboardList,
+} from 'lucide-react';
 import type { Locale } from '../types';
 import type { TranslationBundle } from '../i18n/translations';
 
@@ -10,6 +22,10 @@ interface NavbarProps {
   cartCount: number;
   onOpenCheckout: () => void;
   onOpenPortal: () => void;
+  onOpenChat: () => void;
+  onOpenMeet: () => void;
+  onOpenPicker: () => void;
+  onOpenForms: () => void;
   onScrollToPlans: () => void;
 }
 
@@ -20,6 +36,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   cartCount,
   onOpenCheckout,
   onOpenPortal,
+  onOpenChat,
+  onOpenMeet,
+  onOpenPicker,
+  onOpenForms,
   onScrollToPlans,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -54,7 +74,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </a>
 
         {/* Zone 2: Single-Line Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#AAB2C5]">
+        <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#AAB2C5]">
           {navLinks.map((link) => (
             <a
               key={link.href}
@@ -67,7 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         {/* Zone 3: Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Language selector */}
           <div className="relative">
             <button
@@ -135,6 +155,62 @@ export const Navbar: React.FC<NavbarProps> = ({
             <User className="w-4 h-4" aria-hidden="true" />
           </button>
 
+          {/* Google Chat Workspace */}
+          <button
+            type="button"
+            onClick={onOpenChat}
+            aria-label="Google Chat"
+            title="Google Chat"
+            className="h-10 w-10 rounded-lg border border-white/10 bg-[#101A35]/70 hover:bg-[#101A35] text-[#AAB2C5] hover:text-white inline-flex items-center justify-center transition-colors shrink-0"
+          >
+            <MessageSquare className="w-4 h-4 text-[#1769FF]" aria-hidden="true" />
+          </button>
+
+          {/* Google Meet Workspace */}
+          <button
+            type="button"
+            onClick={onOpenMeet}
+            aria-label="Google Meet"
+            title="Google Meet"
+            className="h-10 w-10 rounded-lg border border-white/10 bg-[#101A35]/70 hover:bg-[#101A35] text-[#AAB2C5] hover:text-white inline-flex items-center justify-center transition-colors shrink-0"
+          >
+            <Video className="w-4 h-4 text-[#7957FF]" aria-hidden="true" />
+          </button>
+
+          {/* Google Picker Workspace */}
+          <button
+            type="button"
+            onClick={onOpenPicker}
+            aria-label="Google Picker"
+            title="Google Picker"
+            className="h-10 w-10 rounded-lg border border-white/10 bg-[#101A35]/70 hover:bg-[#101A35] text-[#AAB2C5] hover:text-white inline-flex items-center justify-center transition-colors shrink-0"
+          >
+            <FolderOpen className="w-4 h-4 text-[#1769FF]" aria-hidden="true" />
+          </button>
+
+          {/* Google Forms Workspace */}
+          <button
+            type="button"
+            onClick={onOpenForms}
+            aria-label="Google Forms"
+            title="Google Forms"
+            className="h-10 w-10 rounded-lg border border-white/10 bg-[#101A35]/70 hover:bg-[#101A35] text-[#AAB2C5] hover:text-white inline-flex items-center justify-center transition-colors shrink-0"
+          >
+            <ClipboardList className="w-4 h-4 text-[#7957FF]" aria-hidden="true" />
+          </button>
+
+          {/* Direct Standalone HTML Download */}
+          <a
+            href="/api/download-html"
+            download="amine-nova.html"
+            aria-label={t.footer.downloadHtml}
+            title={t.footer.downloadHtml}
+            className="hidden sm:inline-flex h-10 px-3 rounded-lg border border-white/10 bg-[#101A35]/70 hover:bg-[#101A35] text-xs font-medium text-[#AAB2C5] hover:text-white items-center gap-1.5 transition-colors whitespace-nowrap shrink-0"
+          >
+            <Download className="w-4 h-4 text-[#1769FF]" aria-hidden="true" />
+            <span>HTML</span>
+          </a>
+
           {/* Primary CTA */}
           <button
             type="button"
@@ -169,6 +245,59 @@ export const Navbar: React.FC<NavbarProps> = ({
               {link.label}
             </a>
           ))}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onOpenChat();
+            }}
+            className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-[#AAB2C5] hover:text-white hover:bg-[#101A35]"
+          >
+            <MessageSquare className="w-4 h-4 text-[#1769FF]" aria-hidden="true" />
+            <span>Google Chat</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onOpenMeet();
+            }}
+            className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-[#AAB2C5] hover:text-white hover:bg-[#101A35]"
+          >
+            <Video className="w-4 h-4 text-[#7957FF]" aria-hidden="true" />
+            <span>Google Meet</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onOpenPicker();
+            }}
+            className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-[#AAB2C5] hover:text-white hover:bg-[#101A35]"
+          >
+            <FolderOpen className="w-4 h-4 text-[#1769FF]" aria-hidden="true" />
+            <span>Google Picker</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onOpenForms();
+            }}
+            className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-[#AAB2C5] hover:text-white hover:bg-[#101A35]"
+          >
+            <ClipboardList className="w-4 h-4 text-[#7957FF]" aria-hidden="true" />
+            <span>Google Forms</span>
+          </button>
+          <a
+            href="/api/download-html"
+            download="amine-nova.html"
+            onClick={() => setMobileMenuOpen(false)}
+            className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-[#AAB2C5] hover:text-white hover:bg-[#101A35]"
+          >
+            <Download className="w-4 h-4 text-[#1769FF]" aria-hidden="true" />
+            <span>{t.footer.downloadHtml}</span>
+          </a>
           <button
             type="button"
             onClick={() => {

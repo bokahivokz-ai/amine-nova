@@ -1,7 +1,19 @@
 import React, { useState } from 'react';
-import { MessageCircle, Headphones, CheckCircle, ShieldCheck, Tv, Globe } from 'lucide-react';
+import {
+  MessageCircle,
+  MessageSquare,
+  Headphones,
+  CheckCircle,
+  ShieldCheck,
+  Tv,
+  Globe,
+  Download,
+  Video,
+  FolderOpen,
+  ClipboardList,
+} from 'lucide-react';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { auth, db, handleFirestoreError, OperationType } from '../firebase';
+import { auth, authFetch, db, handleFirestoreError, OperationType } from '../firebase';
 import type { LegalPageId, Locale, SiteContent } from '../types';
 import type { TranslationBundle } from '../i18n/translations';
 
@@ -12,6 +24,10 @@ interface SupportAndFooterProps {
   t: TranslationBundle;
   onOpenLegal: (page: LegalPageId) => void;
   onOpenAdmin: () => void;
+  onOpenChat?: () => void;
+  onOpenMeet?: () => void;
+  onOpenPicker?: () => void;
+  onOpenForms?: () => void;
 }
 
 export const SupportAndFooter: React.FC<SupportAndFooterProps> = ({
@@ -21,6 +37,10 @@ export const SupportAndFooter: React.FC<SupportAndFooterProps> = ({
   t,
   onOpenLegal,
   onOpenAdmin,
+  onOpenChat,
+  onOpenMeet,
+  onOpenPicker,
+  onOpenForms,
 }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -75,6 +95,23 @@ export const SupportAndFooter: React.FC<SupportAndFooterProps> = ({
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
+
+      const sqlTicketPayload = JSON.stringify({
+        ticketRef: ticketId,
+        name: cleanName,
+        email: cleanEmail,
+        subject: cleanSubject,
+        message: cleanMessage,
+      });
+      if (user && user.emailVerified) {
+        void authFetch('/api/sql/tickets', { method: 'POST', body: sqlTicketPayload }).catch(() => {});
+      } else {
+        void fetch('/api/sql/tickets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: sqlTicketPayload,
+        }).catch(() => {});
+      }
       setSubmitted(true);
       setName('');
       setEmail('');
@@ -139,15 +176,81 @@ export const SupportAndFooter: React.FC<SupportAndFooterProps> = ({
                 </div>
               </div>
 
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-3.5 px-5 rounded-xl bg-[#1769FF] hover:bg-[#1769FF]/90 text-sm font-semibold text-white inline-flex items-center justify-center gap-2 transition-colors"
-              >
-                <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                <span>{t.support.whatsappCta}</span>
-              </a>
+              <div className="space-y-3">
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-3.5 px-5 rounded-xl bg-[#1769FF] hover:bg-[#1769FF]/90 text-sm font-semibold text-white inline-flex items-center justify-center gap-2 transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                  <span>{t.support.whatsappCta}</span>
+                </a>
+                {onOpenChat && (
+                  <button
+                    type="button"
+                    onClick={onOpenChat}
+                    className="w-full py-3 px-5 rounded-xl bg-[#080B14] border border-white/12 hover:bg-white/5 text-sm font-semibold text-white inline-flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <MessageSquare className="w-4 h-4 text-[#7957FF]" aria-hidden="true" />
+                    <span>
+                      {locale === 'fr'
+                        ? 'Ouvrir Google Chat'
+                        : locale === 'en'
+                          ? 'Open Google Chat'
+                          : 'فتح Google Chat'}
+                    </span>
+                  </button>
+                )}
+                {onOpenMeet && (
+                  <button
+                    type="button"
+                    onClick={onOpenMeet}
+                    className="w-full py-3 px-5 rounded-xl bg-[#080B14] border border-white/12 hover:bg-white/5 text-sm font-semibold text-white inline-flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <Video className="w-4 h-4 text-[#1769FF]" aria-hidden="true" />
+                    <span>
+                      {locale === 'fr'
+                        ? 'Assistance vidéo Google Meet'
+                        : locale === 'en'
+                          ? 'Video Support via Google Meet'
+                          : 'دعم الفيديو عبر Google Meet'}
+                    </span>
+                  </button>
+                )}
+                {onOpenPicker && (
+                  <button
+                    type="button"
+                    onClick={onOpenPicker}
+                    className="w-full py-3 px-5 rounded-xl bg-[#080B14] border border-white/12 hover:bg-white/5 text-sm font-semibold text-white inline-flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <FolderOpen className="w-4 h-4 text-[#7957FF]" aria-hidden="true" />
+                    <span>
+                      {locale === 'fr'
+                        ? 'Joindre un document (Google Picker)'
+                        : locale === 'en'
+                          ? 'Attach Document (Google Picker)'
+                          : 'إرفاق مستند (Google Picker)'}
+                    </span>
+                  </button>
+                )}
+                {onOpenForms && (
+                  <button
+                    type="button"
+                    onClick={onOpenForms}
+                    className="w-full py-3 px-5 rounded-xl bg-[#080B14] border border-white/12 hover:bg-white/5 text-sm font-semibold text-white inline-flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <ClipboardList className="w-4 h-4 text-[#1769FF]" aria-hidden="true" />
+                    <span>
+                      {locale === 'fr'
+                        ? 'Questionnaires & Avis (Google Forms)'
+                        : locale === 'en'
+                          ? 'Surveys & Forms (Google Forms)'
+                          : 'الاستبيانات (Google Forms)'}
+                    </span>
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Support Form Column */}
@@ -269,10 +372,18 @@ export const SupportAndFooter: React.FC<SupportAndFooterProps> = ({
               <p className="text-sm text-[#AAB2C5] leading-relaxed max-w-sm mb-5">
                 {t.footer.tagline}
               </p>
-              <div className="flex items-center gap-2 text-xs text-[#AAB2C5]">
+              <div className="flex items-center gap-2 text-xs text-[#AAB2C5] mb-5">
                 <ShieldCheck className="w-4 h-4 text-[#1769FF] shrink-0" aria-hidden="true" />
                 <span>{t.footer.complianceTag}</span>
               </div>
+              <a
+                href="/api/download-html"
+                download="amine-nova.html"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#101A35] hover:bg-[#101A35]/80 border border-white/12 text-xs font-medium text-white transition-colors"
+              >
+                <Download className="w-3.5 h-3.5 text-[#1769FF]" aria-hidden="true" />
+                <span>{t.footer.downloadHtml}</span>
+              </a>
             </div>
 
             <div className="md:col-span-3">

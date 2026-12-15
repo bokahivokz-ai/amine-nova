@@ -90,4 +90,14 @@ export interface CookiePreferences {
 }
 
 export type LegalPageId = 'privacy' | 'terms' | 'legal' | 'cookies';
-export type AdminTabId = 'overview' | 'plans' | 'orders' | 'customers' | 'support' | 'content';
+export type AdminTabId =
+  | 'overview'
+  | 'plans'
+  | 'orders'
+  | 'customers'
+  | 'support'
+  | 'chat'
+  | 'meet'
+  | 'picker'
+  | 'forms'
+  | 'content';

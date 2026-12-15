@@ -2,13 +2,62 @@ import type { Plan, SiteContent } from '../types';
 
 export const ASSETS = {
   heroCinema: '/src/assets/images/hero_cinema_lounge_1797187675348.jpg',
-  devicesShowcase: '/src/assets/images/devices_ecosystem_showcase_1797187675449.jpg',
-  contentCinema: '/src/assets/images/content_cinema_4k_1797187675454.jpg',
+  devicesShowcase: '/assets/aistudio/images__1__4e91de21.jfif',
+  contentCinema: '/assets/aistudio/images__10__e3f3d570.jfif',
   avatar1: '/src/assets/images/avatar_testimonial_1_1797187675818.jpg',
   avatar2: '/src/assets/images/avatar_testimonial_2_1797187676251.jpg',
   avatar3: '/src/assets/images/avatar_testimonial_3_1797187675945.jpg',
-  channelsGrid: '/assets/aistudio/images__6__e117119b.jfif',
+  channelsGrid: '/assets/aistudio/20220331_145436_0f392763.jpg',
+  ipponPoster: '/assets/aistudio/images__10__e3f3d570.jfif',
+  ipponPack: '/assets/aistudio/images_e23e7bd0.jfif',
+  ipponBox8k: '/assets/aistudio/images__1__4e91de21.jfif',
 } as const;
+
+export interface FeaturedPhotoItem {
+  id: string;
+  src: string;
+  lightBackdrop?: boolean;
+  titleFr: string;
+  titleEn: string;
+  titleAr: string;
+  descFr: string;
+  descEn: string;
+  descAr: string;
+}
+
+export const IPPON_FEATURED_PHOTOS: FeaturedPhotoItem[] = [
+  {
+    id: 'ippon-poster',
+    src: '/assets/aistudio/images__10__e3f3d570.jfif',
+    titleFr: 'IPPON · L’Abonnement Ultime',
+    titleEn: 'IPPON · Ultimate Subscription',
+    titleAr: 'IPPON · الاشتراك المتكامل',
+    descFr: 'Chaînes en direct, films et séries en qualité UHD / HD sans coupure.',
+    descEn: 'Live channels, movies, and series in UHD / HD quality without buffering.',
+    descAr: 'قنوات مباشرة وأفلام ومسلسلات بجودة UHD / HD بدون تقطيع.',
+  },
+  {
+    id: 'ippon-pack',
+    src: '/assets/aistudio/images_e23e7bd0.jfif',
+    lightBackdrop: true,
+    titleFr: 'Coffret Premium IPTV IPPON',
+    titleEn: 'IPPON Premium IPTV Pack',
+    titleAr: 'باقة IPPON Premium IPTV',
+    descFr: 'Activation rapide, serveur stable et accès sécurisé 24/7.',
+    descEn: 'Fast activation, stable server infrastructure, and 24/7 secure access.',
+    descAr: 'تفعيل سريع وخوادم مستقرة ووصول آمن على مدار الساعة.',
+  },
+  {
+    id: 'box-8k',
+    src: '/assets/aistudio/images__1__4e91de21.jfif',
+    titleFr: 'Box TV 8K & Télécommande',
+    titleEn: '8K TV Box & Remote',
+    titleAr: 'جهاز TV Box 8K وجهاز التحكم',
+    descFr: 'Compatibilité complète Smart TV, Box Android 8K/4K et appareils mobiles.',
+    descEn: 'Full compatibility with Smart TV, 8K/4K Android TV Box, and mobile devices.',
+    descAr: 'توافق كامل مع التلفاز الذكي وأجهزة Android 8K/4K والهواتف.',
+  },
+];
 
 export interface CinemaPosterItem {
   id: string;
@@ -22,6 +71,46 @@ export interface CinemaPosterItem {
 }
 
 export const CINEMA_POSTERS: CinemaPosterItem[] = [
+  {
+    id: 'la-fille-dans-les-nuages',
+    src: '/assets/aistudio/images__9__3f636056.jfif',
+    titleFr: 'La Fille dans les Nuages',
+    titleEn: 'The Girl in the Clouds',
+    titleAr: 'الفتاة في السحب',
+    metaFr: 'Animation · Famille',
+    metaEn: 'Animation · Family',
+    metaAr: 'رسوم متحركة · عائلي',
+  },
+  {
+    id: 'star-wars-starfighter',
+    src: '/assets/aistudio/images__8__c325875b.jfif',
+    titleFr: 'Star Wars : Starfighter',
+    titleEn: 'Star Wars: Starfighter',
+    titleAr: 'حرب النجوم: ستارفايتر',
+    metaFr: 'Science-Fiction · 4K HDR',
+    metaEn: 'Sci-Fi · 4K HDR',
+    metaAr: 'خيال علمي · 4K HDR',
+  },
+  {
+    id: 'lotr-gollum-2027',
+    src: '/assets/aistudio/images__7__294ab3bc.jfif',
+    titleFr: 'Le Seigneur des Anneaux · Gollum',
+    titleEn: 'Lord of the Rings · Gollum',
+    titleAr: 'سيد الخواتم · غولوم',
+    metaFr: 'Fantastique · 4K HDR',
+    metaEn: 'Fantasy · 4K HDR',
+    metaAr: 'فانتازيا · 4K HDR',
+  },
+  {
+    id: 'cocomelon-le-film',
+    src: '/assets/aistudio/t_l_chargement_a99aa022.jfif',
+    titleFr: 'CoComelon : Le Film',
+    titleEn: 'CoComelon: The Movie',
+    titleAr: 'كوكوميلون: الفيلم',
+    metaFr: 'Jeunesse · Animation',
+    metaEn: 'Kids · Animation',
+    metaAr: 'أطفال · رسوم متحركة',
+  },
   {
     id: 'star-wars',
     src: '/assets/aistudio/images__5__e9d9b497.jfif',

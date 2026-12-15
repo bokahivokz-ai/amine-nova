@@ -77,102 +77,98 @@ export const MediaShowcaseSections: React.FC<MediaShowcaseSectionsProps> = ({
 
           <div
             data-testid="cinema-posters-grid"
-            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5"
+            dir="ltr"
+            className="relative overflow-hidden py-3 -mx-2 px-2"
           >
-            {CINEMA_POSTERS.map((poster, index) => {
-              const title =
-                locale === 'fr'
-                  ? poster.titleFr
-                  : locale === 'en'
-                    ? poster.titleEn
-                    : poster.titleAr;
-              const meta =
-                locale === 'fr'
-                  ? poster.metaFr
-                  : locale === 'en'
-                    ? poster.metaEn
-                    : poster.metaAr;
-              const isSpotlight = index === activePosterIndex;
-              const isFailed = Boolean(failedImages[poster.id]);
+            {/* Subtle edge fade masks */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-16 z-10 bg-gradient-to-r from-[#080B14] to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-16 z-10 bg-gradient-to-l from-[#080B14] to-transparent"
+            />
 
-              return (
-                <motion.div
-                  key={poster.id}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{
-                    duration: 0.45,
-                    delay: index * 0.06,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
+            <div
+              className="nova-marquee-rtl gap-4 sm:gap-5"
+              style={{ animationPlayState: postersAnimated ? 'running' : 'paused' }}
+            >
+              {[0, 1].map((dupIdx) => (
+                <div
+                  key={dupIdx}
+                  aria-hidden={dupIdx === 1}
+                  className="flex items-stretch gap-4 sm:gap-5 shrink-0"
                 >
-                  <motion.button
-                    type="button"
-                    onClick={() => setActivePosterIndex(index)}
-                    animate={
-                      postersAnimated
-                        ? {
-                            y: isSpotlight ? -10 : [0, -6, 0],
-                            scale: isSpotlight ? 1.02 : 1,
-                          }
-                        : { y: 0, scale: isSpotlight ? 1.02 : 1 }
-                    }
-                    transition={
-                      postersAnimated && !isSpotlight
-                        ? {
-                            duration: 4.2,
-                            repeat: Infinity,
-                            ease: 'easeInOut',
-                            delay: index * 0.35,
-                          }
-                        : { duration: 0.35, ease: [0.16, 1, 0.3, 1] }
-                    }
-                    className={`group relative w-full text-start rounded-2xl overflow-hidden bg-[#101A35] border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769FF] ${
-                      isSpotlight
-                        ? 'border-[#1769FF] shadow-xl shadow-[#1769FF]/20'
-                        : 'border-white/10 hover:border-white/30'
-                    }`}
-                  >
-                    <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#0B1020]">
-                      {isFailed ? (
-                        <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-[#101A35] to-[#080B14]">
-                          <Film className="w-8 h-8 text-[#1769FF] mb-2" aria-hidden="true" />
-                          <span className="text-xs font-semibold text-white">{title}</span>
+                  {CINEMA_POSTERS.map((poster, index) => {
+                    const title =
+                      locale === 'fr'
+                        ? poster.titleFr
+                        : locale === 'en'
+                          ? poster.titleEn
+                          : poster.titleAr;
+                    const meta =
+                      locale === 'fr'
+                        ? poster.metaFr
+                        : locale === 'en'
+                          ? poster.metaEn
+                          : poster.metaAr;
+                    const isSpotlight = index === activePosterIndex;
+                    const isFailed = Boolean(failedImages[poster.id]);
+
+                    return (
+                      <button
+                        key={`${dupIdx}-${poster.id}`}
+                        type="button"
+                        tabIndex={dupIdx === 1 ? -1 : 0}
+                        onClick={() => setActivePosterIndex(index)}
+                        dir={locale === 'ar' ? 'rtl' : 'ltr'}
+                        className={`group relative w-[165px] sm:w-[190px] lg:w-[205px] shrink-0 text-start rounded-2xl overflow-hidden bg-[#101A35] border transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1769FF] ${
+                          isSpotlight
+                            ? 'border-[#1769FF] shadow-xl shadow-[#1769FF]/20 -translate-y-1.5'
+                            : 'border-white/10 hover:border-white/30'
+                        }`}
+                      >
+                        <div className="relative aspect-[3/4] w-full overflow-hidden bg-[#0B1020]">
+                          {isFailed ? (
+                            <div className="w-full h-full flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-[#101A35] to-[#080B14]">
+                              <Film className="w-8 h-8 text-[#1769FF] mb-2" aria-hidden="true" />
+                              <span className="text-xs font-semibold text-white">{title}</span>
+                            </div>
+                          ) : (
+                            <img
+                              src={poster.src}
+                              alt={dupIdx === 1 ? '' : title}
+                              loading="eager"
+                              referrerPolicy="no-referrer"
+                              onError={() => markFailed(poster.id)}
+                              className="w-full h-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-105"
+                            />
+                          )}
+
+                          {postersAnimated && isSpotlight && (
+                            <motion.div
+                              aria-hidden="true"
+                              initial={{ x: '-120%' }}
+                              animate={{ x: '220%' }}
+                              transition={{ duration: 1.6, ease: 'easeInOut' }}
+                              className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12"
+                            />
+                          )}
                         </div>
-                      ) : (
-                        <img
-                          src={poster.src}
-                          alt={title}
-                          loading="lazy"
-                          referrerPolicy="no-referrer"
-                          onError={() => markFailed(poster.id)}
-                          className="w-full h-full object-cover object-top transition-transform duration-300 ease-out group-hover:scale-105"
-                        />
-                      )}
 
-                      {/* Animated highlight sweep on spotlight poster */}
-                      {postersAnimated && isSpotlight && (
-                        <motion.div
-                          aria-hidden="true"
-                          initial={{ x: '-120%' }}
-                          animate={{ x: '220%' }}
-                          transition={{ duration: 1.6, ease: 'easeInOut' }}
-                          className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12"
-                        />
-                      )}
-                    </div>
-
-                    <div className="p-3 bg-[#101A35] border-t border-white/10">
-                      <p className="font-display text-xs sm:text-sm font-semibold text-white leading-snug truncate">
-                        {title}
-                      </p>
-                      <p className="text-[11px] text-[#AAB2C5] mt-0.5 truncate">{meta}</p>
-                    </div>
-                  </motion.button>
-                </motion.div>
-              );
-            })}
+                        <div className="p-3 bg-[#101A35] border-t border-white/10">
+                          <p className="font-display text-xs sm:text-sm font-semibold text-white leading-snug truncate">
+                            {title}
+                          </p>
+                          <p className="text-[11px] text-[#AAB2C5] mt-0.5 truncate">{meta}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -241,7 +237,7 @@ export const MediaShowcaseSections: React.FC<MediaShowcaseSectionsProps> = ({
             >
               <div className="rounded-2xl overflow-hidden bg-[#101A35] border border-white/12 shadow-2xl">
                 {failedImages['channelsGrid'] ? (
-                  <div className="aspect-[8/7] flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#101A35] to-[#080B14]">
+                  <div className="aspect-[37/18] flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#101A35] to-[#080B14]">
                     <Tv className="w-10 h-10 text-[#1769FF] mb-3" aria-hidden="true" />
                     <p className="font-display text-lg font-semibold text-white">
                       {t.channels.title}
@@ -250,19 +246,19 @@ export const MediaShowcaseSections: React.FC<MediaShowcaseSectionsProps> = ({
                 ) : (
                   <div
                     data-testid="channels-showcase-frame"
-                    className="relative aspect-[8/7] overflow-hidden bg-[#0E3A8A]"
+                    className="relative aspect-[37/18] overflow-hidden bg-[#080B14]"
                   >
                     <motion.img
                       src={ASSETS.channelsGrid}
-                      alt="Bouquet complet des chaînes TV francophones, sportives, documentaires et jeunesse AMINE NOVA"
+                      alt="Interface TV en direct AMINE NOVA affichant les bouquets internationaux, chaînes françaises et guide des programmes (EPG)"
                       loading="lazy"
                       referrerPolicy="no-referrer"
                       onError={() => markFailed('channelsGrid')}
                       animate={
                         channelsAnimated
                           ? {
-                              scale: [1, 1.035, 1],
-                              y: [0, -5, 0],
+                              scale: [1, 1.03, 1],
+                              y: [0, -3, 0],
                             }
                           : { scale: 1, y: 0 }
                       }
@@ -275,7 +271,7 @@ export const MediaShowcaseSections: React.FC<MediaShowcaseSectionsProps> = ({
                             }
                           : { duration: 0.25 }
                       }
-                      className="w-full h-full object-contain"
+                      className="w-full h-full object-cover"
                     />
 
                     {/* Continuous gentle light sweep across the channels grid */}

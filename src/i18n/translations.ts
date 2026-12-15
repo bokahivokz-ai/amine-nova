@@ -143,6 +143,7 @@ export interface TranslationBundle {
     cookies: string;
     rights: string;
     complianceTag: string;
+    downloadHtml: string;
   };
   cookies: {
     bannerTitle: string;
@@ -367,6 +368,7 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
       cookies: 'Gestion des cookies',
       rights: 'Tous droits réservés.',
       complianceTag: 'Diffusion sous licence · Paiement chiffré · Protection RGPD',
+      downloadHtml: 'Télécharger le fichier HTML',
     },
     cookies: {
       bannerTitle: 'Gestion de vos préférences de confidentialité',
@@ -589,6 +591,7 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
       cookies: 'Cookie Preferences',
       rights: 'All rights reserved.',
       complianceTag: 'Licensed distribution · Encrypted checkout · GDPR protected',
+      downloadHtml: 'Download HTML file',
     },
     cookies: {
       bannerTitle: 'Privacy & Cookie Settings',
@@ -806,6 +809,7 @@ export const TRANSLATIONS: Record<Locale, TranslationBundle> = {
       cookies: 'إدارة ملفات الارتباط',
       rights: 'جميع الحقوق محفوظة.',
       complianceTag: 'بث مرخص · دفع مشفر · حماية البيانات',
+      downloadHtml: 'تحميل ملف HTML',
     },
     cookies: {
       bannerTitle: 'إعدادات الخصوصية وملفات الارتباط',

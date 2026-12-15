@@ -1,5 +1,6 @@
 import React from 'react';
 import { CheckCircle } from 'lucide-react';
+import { IPPON_FEATURED_PHOTOS } from '../data/defaults';
 import type { Locale, Plan } from '../types';
 import type { TranslationBundle } from '../i18n/translations';
 
@@ -124,6 +125,43 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
               </div>
             );
           })}
+        </div>
+
+        {/* Visual Showcase of Uploaded IPTV Offers & Hardware */}
+        <div className="mt-14 pt-12 border-t border-white/10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {IPPON_FEATURED_PHOTOS.map((photo) => {
+              const title =
+                locale === 'fr' ? photo.titleFr : locale === 'en' ? photo.titleEn : photo.titleAr;
+              const desc =
+                locale === 'fr' ? photo.descFr : locale === 'en' ? photo.descEn : photo.descAr;
+              return (
+                <div
+                  key={photo.id}
+                  className="rounded-2xl overflow-hidden bg-[#101A35]/70 border border-white/10 flex flex-col"
+                >
+                  <div
+                    className={`h-64 w-full flex items-center justify-center p-3 ${
+                      photo.lightBackdrop ? 'bg-white' : 'bg-[#080B14]'
+                    }`}
+                  >
+                    <img
+                      src={photo.src}
+                      alt={title}
+                      loading="lazy"
+                      className="max-h-full max-w-full w-auto h-auto object-contain"
+                    />
+                  </div>
+                  <div className="p-5 flex-1">
+                    <h3 className="font-display text-base font-semibold text-white mb-1.5">
+                      {title}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#AAB2C5] leading-relaxed">{desc}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

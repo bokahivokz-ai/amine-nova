@@ -72,18 +72,16 @@ export const AdvantagesAndDevices: React.FC<AdvantagesAndDevicesProps> = ({
             </div>
 
             <div className="lg:col-span-5">
-              <div className="h-full min-h-[320px] rounded-2xl overflow-hidden bg-[#101A35] border border-white/10 relative">
-                <img
-                  src={ASSETS.contentCinema}
-                  alt="Optique cinéma 4K symbolisant les programmes sous licence AMINE NOVA"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover lg:h-full"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#080B14]/85 via-transparent to-transparent"
-                />
-                <div className="absolute bottom-6 left-6 right-6">
+              <div className="h-full min-h-[340px] rounded-2xl overflow-hidden bg-[#101A35] border border-white/10 flex flex-col">
+                <div className="flex-1 bg-[#080B14] flex items-center justify-center p-4">
+                  <img
+                    src={ASSETS.contentCinema}
+                    alt="Offre IPPON AMINE NOVA : Chaînes en Direct, Films, Séries en qualité UHD / HD"
+                    referrerPolicy="no-referrer"
+                    className="max-h-[380px] w-full object-contain transition-transform duration-500 hover:scale-[1.02]"
+                  />
+                </div>
+                <div className="p-5 bg-[#101A35] border-t border-white/10">
                   <p className="text-xs font-medium text-[#1769FF] mb-1">
                     4K Ultra HD · H.265 HEVC
                   </p>
@@ -106,16 +104,12 @@ export const AdvantagesAndDevices: React.FC<AdvantagesAndDevicesProps> = ({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
             <div className="lg:col-span-6 order-2 lg:order-1">
-              <div className="h-full min-h-[280px] rounded-2xl overflow-hidden bg-[#080B14] border border-white/10 relative">
+              <div className="h-full min-h-[320px] rounded-2xl overflow-hidden bg-[#080B14] border border-white/10 flex items-center justify-center p-3">
                 <img
                   src={ASSETS.devicesShowcase}
-                  alt="Téléviseur, tablette, smartphone et boîtier streaming compatibles AMINE NOVA"
+                  alt="Box TV 8K et télécommande compatibles AMINE NOVA"
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover lg:h-full"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#080B14]/70 via-transparent to-transparent"
+                  className="max-h-[420px] w-full object-contain"
                 />
               </div>
             </div>

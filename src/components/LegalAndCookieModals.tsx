@@ -91,6 +91,30 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                 disposez d’un droit d’accès, de rectification, de portabilité et de suppression de vos
                 données en écrivant à notre support.
               </p>
+              <p className="text-white font-medium">4. Cartographie &amp; Géolocalisation (Google Maps)</p>
+              <p>
+                La localisation des revendeurs intègre des fonctionnalités Google Maps Platform
+                soumises aux{' '}
+                <a
+                  href="https://cloud.google.com/maps-platform/terms?utm_campaign=gmp_mcp_codeassist_v1_aistudio"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#1769FF] underline hover:text-white"
+                >
+                  Conditions d’utilisation de Google Maps Platform
+                </a>{' '}
+                et à la{' '}
+                <a
+                  href="https://policies.google.com/privacy?utm_campaign=gmp_mcp_codeassist_v1_aistudio"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#1769FF] underline hover:text-white"
+                >
+                  Politique de confidentialité Google
+                </a>
+                . Le partage de votre position reste strictement optionnel et déclenché uniquement
+                sur action explicite de votre part.
+              </p>
             </>
           )}
 
@@ -126,6 +150,20 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                 AMINE NOVA s’engage fermement à ne proposer exclusivement que des chaînes TV, films
                 et contenus à la demande pour lesquels la plateforme dispose des licences et
                 autorisations de distribution nécessaires auprès des ayants droit.
+              </p>
+              <p className="text-white font-medium">Services tiers Google Maps Platform</p>
+              <p>
+                La carte interactive des points équipements est fournie via Google Maps Platform et
+                régie par les{' '}
+                <a
+                  href="https://maps.google.com/help/terms_maps/?utm_campaign=gmp_mcp_codeassist_v1_aistudio"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#1769FF] underline hover:text-white"
+                >
+                  Conditions supplémentaires d’utilisation Google Maps
+                </a>
+                .
               </p>
             </>
           )}

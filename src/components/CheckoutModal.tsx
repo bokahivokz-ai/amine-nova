@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, CreditCard, ShieldCheck, CheckCircle, MessageCircle, Lock } from 'lucide-react';
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { auth, db, handleFirestoreError, OperationType } from '../firebase';
+import { auth, authFetch, db, handleFirestoreError, OperationType } from '../firebase';
 import type { Locale, Order, PaymentMethod, Plan, SiteContent } from '../types';
 import type { TranslationBundle } from '../i18n/translations';
 
@@ -150,6 +150,30 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       }
 
       await setDoc(doc(db, 'orders', orderId), firestoreOrderPayload);
+
+      const sqlPayload = JSON.stringify({
+        orderNumber,
+        customerName: cleanName,
+        customerEmail: cleanEmail,
+        customerPhone: cleanPhone,
+        deviceType,
+        planId: currentPlan.id,
+        planName,
+        durationMonths: currentPlan.durationMonths,
+        amountEur: currentPlan.priceEur,
+        paymentMethod,
+        paymentReference: payData.paymentReference,
+        locale,
+      });
+      if (user && user.emailVerified) {
+        void authFetch('/api/sql/orders', { method: 'POST', body: sqlPayload }).catch(() => {});
+      } else {
+        void fetch('/api/sql/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: sqlPayload,
+        }).catch(() => {});
+      }
 
       const localOrder: Order = {
         id: orderId,

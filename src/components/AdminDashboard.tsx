@@ -14,8 +14,11 @@ import {
   Download,
   LogOut,
   CheckCircle,
+  MessageSquare,
+  Video,
+  FolderOpen,
+  ClipboardList,
 } from 'lucide-react';
-import { signInWithPopup, signOut } from 'firebase/auth';
 import type { User } from 'firebase/auth';
 import {
   collection,
@@ -30,13 +33,19 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import {
-  auth,
+  authFetch,
   BOOTSTRAP_ADMIN_EMAIL,
   db,
-  googleProvider,
+  googleSignIn,
   handleFirestoreError,
+  logout,
   OperationType,
 } from '../firebase';
+import { GoogleChatWorkspace } from './GoogleChatWorkspace';
+import { GoogleMeetWorkspace } from './GoogleMeetWorkspace';
+import { GooglePickerWorkspace } from './GooglePickerWorkspace';
+import { GoogleFormsWorkspace } from './GoogleFormsWorkspace';
+import { formatOrderChatMessage, formatTicketChatMessage } from '../utils/googleChatApi';
 import { DEFAULT_PLANS, DEFAULT_SITE_CONTENT } from '../data/defaults';
 import type {
   AdminTabId,
@@ -72,6 +81,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [loading, setLoading] = useState(false);
   const [statusBanner, setStatusBanner] = useState('');
+  const [fatalError, setFatalError] = useState<Error | null>(null);
 
   // Filters
   const [orderSearch, setOrderSearch] = useState('');
@@ -96,6 +106,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   // Ticket reply drafts
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [chatDraftMessage, setChatDraftMessage] = useState<string | null>(null);
+  const [meetContextNote, setMeetContextNote] = useState<string | null>(null);
 
   useEffect(() => {
     setCmsDraft(siteContent);
@@ -119,7 +131,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         ticketsSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<SupportTicket, 'id'>) })),
       );
     } catch (err) {
-      handleFirestoreError(err, OperationType.LIST, 'admin_dashboard');
+      try {
+        handleFirestoreError(err, OperationType.LIST, 'admin_dashboard');
+      } catch (wrapped) {
+        setFatalError(wrapped instanceof Error ? wrapped : new Error(String(wrapped)));
+      }
     } finally {
       setLoading(false);
     }
@@ -202,9 +218,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       priceEur: Math.max(1, Math.min(5000, Number(editingPlan.priceEur) || 15)),
       isHighlighted: Boolean(editingPlan.isHighlighted),
       isActive: Boolean(editingPlan.isActive),
-      featuresFr: editingPlan.featuresFr.filter(Boolean).slice(0, 12),
-      featuresEn: editingPlan.featuresEn.filter(Boolean).slice(0, 12),
-      featuresAr: editingPlan.featuresAr.filter(Boolean).slice(0, 12),
+      featuresFr: editingPlan.featuresFr.map((s) => s.trim().slice(0, 160)).filter(Boolean).slice(0, 12),
+      featuresEn: editingPlan.featuresEn.map((s) => s.trim().slice(0, 160)).filter(Boolean).slice(0, 12),
+      featuresAr: editingPlan.featuresAr.map((s) => s.trim().slice(0, 160)).filter(Boolean).slice(0, 12),
       sortOrder: Math.max(0, Math.min(1000, Number(editingPlan.sortOrder) || 1)),
       updatedAt: serverTimestamp(),
     };
@@ -243,6 +259,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         updatedAt: serverTimestamp(),
       });
       setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, ...updates } : o)));
+      const targetOrder = orders.find((o) => o.id === orderId);
+      if (targetOrder) {
+        void authFetch(`/api/sql/admin/orders/${encodeURIComponent(targetOrder.orderNumber)}`, {
+          method: 'PATCH',
+          body: JSON.stringify(updates),
+        }).catch(() => {});
+      }
       showFeedback('Commande mise à jour.');
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `orders/${orderId}`);
@@ -299,6 +322,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setTickets((prev) =>
         prev.map((tk) => (tk.id === ticketId ? { ...tk, status, adminReply } : tk)),
       );
+      void authFetch(`/api/sql/admin/tickets/${encodeURIComponent(ticketId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status, adminReply: adminReply.trim().slice(0, 2000) }),
+      }).catch(() => {});
       showFeedback('Ticket de support mis à jour.');
     } catch (err) {
       handleFirestoreError(err, OperationType.UPDATE, `support_tickets/${ticketId}`);
@@ -307,11 +334,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const handleSaveCms = async (e: React.FormEvent) => {
     e.preventDefault();
+    const sanitizedCms = {
+      heroTitleFr: cmsDraft.heroTitleFr.trim().slice(0, 140),
+      heroTitleEn: cmsDraft.heroTitleEn.trim().slice(0, 140),
+      heroTitleAr: cmsDraft.heroTitleAr.trim().slice(0, 140),
+      heroSubtitleFr: cmsDraft.heroSubtitleFr.trim().slice(0, 400),
+      heroSubtitleEn: cmsDraft.heroSubtitleEn.trim().slice(0, 400),
+      heroSubtitleAr: cmsDraft.heroSubtitleAr.trim().slice(0, 400),
+      whatsappNumber: cmsDraft.whatsappNumber.trim().slice(0, 30),
+      supportEmail: cmsDraft.supportEmail.trim().slice(0, 160),
+      licensingNoticeFr: cmsDraft.licensingNoticeFr.trim().slice(0, 500),
+      licensingNoticeEn: cmsDraft.licensingNoticeEn.trim().slice(0, 500),
+      licensingNoticeAr: cmsDraft.licensingNoticeAr.trim().slice(0, 500),
+      updatedAt: serverTimestamp(),
+    };
     try {
-      await setDoc(doc(db, 'site_content', 'main'), {
-        ...cmsDraft,
-        updatedAt: serverTimestamp(),
-      });
+      await setDoc(doc(db, 'site_content', 'main'), sanitizedCms);
       onRefreshPublicData();
       showFeedback('Contenus du site publiés avec succès.');
     } catch (err) {
@@ -356,6 +394,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     URL.revokeObjectURL(url);
   };
 
+  if (fatalError) {
+    throw fatalError;
+  }
+
   // Authentication Gate for Non-Admins
   if (!user || !isAdmin) {
     return (
@@ -389,7 +431,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="flex flex-col gap-3">
             <button
               type="button"
-              onClick={() => signInWithPopup(auth, googleProvider)}
+              onClick={() => void googleSignIn().catch(() => {})}
               className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#1769FF] to-[#7957FF] text-sm font-semibold text-white hover:opacity-95"
             >
               Connexion Administrateur Google
@@ -397,7 +439,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {user && (
               <button
                 type="button"
-                onClick={() => signOut(auth)}
+                onClick={() => void logout()}
                 className="w-full py-2.5 px-4 rounded-xl bg-[#080B14] border border-white/12 text-xs font-medium text-[#AAB2C5] hover:text-white"
               >
                 Changer de compte
@@ -415,6 +457,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     { id: 'orders', label: 'Commandes & Paiements', icon: ShoppingCart },
     { id: 'customers', label: 'Clients', icon: UserIcon },
     { id: 'support', label: 'Support', icon: Headphones },
+    { id: 'chat', label: 'Google Chat', icon: MessageSquare },
+    { id: 'meet', label: 'Google Meet', icon: Video },
+    { id: 'picker', label: 'Google Picker', icon: FolderOpen },
+    { id: 'forms', label: 'Google Forms', icon: ClipboardList },
     { id: 'content', label: 'Contenus du site', icon: Globe },
   ];
 
@@ -463,11 +509,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </nav>
         </div>
 
-        <div className="hidden lg:block pt-5 border-t border-white/10">
-          <p className="text-xs text-[#AAB2C5] truncate mb-3">{user.email}</p>
+        <div className="hidden lg:block pt-5 border-t border-white/10 space-y-2.5">
+          <p className="text-xs text-[#AAB2C5] truncate">{user.email}</p>
+          <a
+            href="/api/download-html"
+            download="amine-nova.html"
+            className="w-full py-2 px-3 rounded-lg bg-[#1769FF]/15 border border-[#1769FF]/30 text-xs font-medium text-white hover:bg-[#1769FF]/25 inline-flex items-center justify-center gap-2 transition-colors"
+          >
+            <Download className="w-3.5 h-3.5 text-[#1769FF]" />
+            <span>Télécharger HTML</span>
+          </a>
           <button
             type="button"
-            onClick={() => signOut(auth)}
+            onClick={() => void logout()}
             className="w-full py-2 px-3 rounded-lg bg-[#080B14] border border-white/10 text-xs text-[#AAB2C5] hover:text-white inline-flex items-center justify-center gap-2"
           >
             <LogOut className="w-3.5 h-3.5" />
@@ -906,14 +960,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           </select>
                         </td>
                         <td className="py-3.5 px-4 text-end">
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteOrder(o.id)}
-                            className="p-1.5 rounded text-[#AAB2C5] hover:text-rose-400"
-                            aria-label="Supprimer"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
+                          <div className="inline-flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setChatDraftMessage(formatOrderChatMessage(o));
+                                setActiveTab('chat');
+                              }}
+                              className="p-1.5 rounded text-[#1769FF] hover:text-white"
+                              aria-label="Partager sur Google Chat"
+                              title="Partager sur Google Chat"
+                            >
+                              <MessageSquare className="w-4 h-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteOrder(o.id)}
+                              className="p-1.5 rounded text-[#AAB2C5] hover:text-rose-400"
+                              aria-label="Supprimer"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
@@ -1129,6 +1197,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         />
                         <button
                           type="button"
+                          onClick={() => {
+                            setChatDraftMessage(formatTicketChatMessage(tk));
+                            setActiveTab('chat');
+                          }}
+                          className="px-3.5 py-2 rounded-xl bg-[#080B14] border border-[#1769FF]/40 text-xs font-medium text-[#1769FF] hover:text-white inline-flex items-center gap-1.5"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          <span>Google Chat</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMeetContextNote(`Ticket : ${tk.subject} (${tk.name} · ${tk.email})`);
+                            setActiveTab('meet');
+                          }}
+                          className="px-3.5 py-2 rounded-xl bg-[#080B14] border border-[#7957FF]/40 text-xs font-medium text-[#7957FF] hover:text-white inline-flex items-center gap-1.5"
+                        >
+                          <Video className="w-3.5 h-3.5" />
+                          <span>Google Meet</span>
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => handleUpdateTicket(tk.id, 'in_progress', replyValue)}
                           className="px-3.5 py-2 rounded-xl bg-[#080B14] border border-white/12 text-xs font-medium text-white hover:bg-white/5"
                         >
@@ -1150,7 +1240,55 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </div>
         )}
 
-        {/* TAB 6: SITE CONTENT CMS */}
+        {/* TAB 6: GOOGLE CHAT WORKSPACE */}
+        {activeTab === 'chat' && (
+          <GoogleChatWorkspace
+            locale="fr"
+            embeddedInAdmin
+            initialDraftMessage={chatDraftMessage}
+            onClearDraft={() => setChatDraftMessage(null)}
+          />
+        )}
+
+        {/* TAB 7: GOOGLE MEET WORKSPACE */}
+        {activeTab === 'meet' && (
+          <GoogleMeetWorkspace
+            locale="fr"
+            embeddedInAdmin
+            initialContextNote={meetContextNote}
+            onClearContextNote={() => setMeetContextNote(null)}
+            onShareToChat={(msg) => {
+              setChatDraftMessage(msg);
+              setActiveTab('chat');
+            }}
+          />
+        )}
+
+        {/* TAB 7B: GOOGLE PICKER WORKSPACE */}
+        {activeTab === 'picker' && (
+          <GooglePickerWorkspace
+            locale="fr"
+            embeddedInAdmin
+            onShareToChat={(msg) => {
+              setChatDraftMessage(msg);
+              setActiveTab('chat');
+            }}
+          />
+        )}
+
+        {/* TAB 7C: GOOGLE FORMS WORKSPACE */}
+        {activeTab === 'forms' && (
+          <GoogleFormsWorkspace
+            locale="fr"
+            embeddedInAdmin
+            onShareToChat={(msg) => {
+              setChatDraftMessage(msg);
+              setActiveTab('chat');
+            }}
+          />
+        )}
+
+        {/* TAB 8: SITE CONTENT CMS */}
         {activeTab === 'content' && (
           <form onSubmit={handleSaveCms} className="space-y-6">
             <div>

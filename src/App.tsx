@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import type { User } from 'firebase/auth';
 import { collection, doc, getDoc, getDocs, limit, orderBy, query } from 'firebase/firestore';
-import { auth, BOOTSTRAP_ADMIN_EMAIL, db } from './firebase';
+import { auth, authFetch, BOOTSTRAP_ADMIN_EMAIL, db } from './firebase';
 import { DEFAULT_PLANS, DEFAULT_SITE_CONTENT } from './data/defaults';
 import { TRANSLATIONS } from './i18n/translations';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -17,6 +17,10 @@ import { CheckoutModal } from './components/CheckoutModal';
 import { CookieBanner, LegalModal } from './components/LegalAndCookieModals';
 import { ClientPortalModal } from './components/ClientPortalModal';
 import { AdminDashboard } from './components/AdminDashboard';
+import { GoogleChatWorkspace } from './components/GoogleChatWorkspace';
+import { GoogleMeetWorkspace } from './components/GoogleMeetWorkspace';
+import { GooglePickerWorkspace } from './components/GooglePickerWorkspace';
+import { GoogleFormsWorkspace } from './components/GoogleFormsWorkspace';
 import type { CookiePreferences, LegalPageId, Locale, Order, Plan, SiteContent } from './types';
 
 const COOKIE_STORAGE_KEY = 'nova_iptv_cookie_prefs';
@@ -31,7 +35,11 @@ export default function App() {
   const [isAdmin, setIsAdmin] = useState(false);
 
   // Interactive UI views
-  const [viewMode, setViewMode] = useState<'storefront' | 'admin'>('storefront');
+  const [viewMode, setViewMode] = useState<
+    'storefront' | 'admin' | 'chat' | 'meet' | 'picker' | 'forms'
+  >('storefront');
+  const [chatDraftMessage, setChatDraftMessage] = useState<string | null>(null);
+  const [meetContextNote, setMeetContextNote] = useState<string | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [portalOpen, setPortalOpen] = useState(false);
@@ -62,6 +70,7 @@ export default function App() {
         setIsAdmin(false);
         return;
       }
+      void authFetch('/api/sql/users/sync', { method: 'POST' }).catch(() => {});
       if (currentUser.email === BOOTSTRAP_ADMIN_EMAIL) {
         setIsAdmin(true);
         return;
@@ -151,6 +160,50 @@ export default function App() {
           onRefreshPublicData={loadPublicCatalog}
           siteContent={siteContent}
         />
+      ) : viewMode === 'chat' ? (
+        <div className="min-h-screen bg-[#080B14] text-white">
+          <GoogleChatWorkspace
+            locale={locale}
+            onExit={() => setViewMode('storefront')}
+            initialDraftMessage={chatDraftMessage}
+            onClearDraft={() => setChatDraftMessage(null)}
+          />
+        </div>
+      ) : viewMode === 'meet' ? (
+        <div className="min-h-screen bg-[#080B14] text-white">
+          <GoogleMeetWorkspace
+            locale={locale}
+            onExit={() => setViewMode('storefront')}
+            initialContextNote={meetContextNote}
+            onClearContextNote={() => setMeetContextNote(null)}
+            onShareToChat={(msg) => {
+              setChatDraftMessage(msg);
+              setViewMode('chat');
+            }}
+          />
+        </div>
+      ) : viewMode === 'picker' ? (
+        <div className="min-h-screen bg-[#080B14] text-white">
+          <GooglePickerWorkspace
+            locale={locale}
+            onExit={() => setViewMode('storefront')}
+            onShareToChat={(msg) => {
+              setChatDraftMessage(msg);
+              setViewMode('chat');
+            }}
+          />
+        </div>
+      ) : viewMode === 'forms' ? (
+        <div className="min-h-screen bg-[#080B14] text-white">
+          <GoogleFormsWorkspace
+            locale={locale}
+            onExit={() => setViewMode('storefront')}
+            onShareToChat={(msg) => {
+              setChatDraftMessage(msg);
+              setViewMode('chat');
+            }}
+          />
+        </div>
       ) : (
         <div className="min-h-screen bg-[#080B14] text-white">
           <Navbar
@@ -166,6 +219,10 @@ export default function App() {
               setCheckoutOpen(true);
             }}
             onOpenPortal={() => setPortalOpen(true)}
+            onOpenChat={() => setViewMode('chat')}
+            onOpenMeet={() => setViewMode('meet')}
+            onOpenPicker={() => setViewMode('picker')}
+            onOpenForms={() => setViewMode('forms')}
             onScrollToPlans={() => scrollToSection('abonnements')}
           />
 
@@ -202,6 +259,10 @@ export default function App() {
               t={t}
               onOpenLegal={(page) => setLegalPage(page)}
               onOpenAdmin={() => setViewMode('admin')}
+              onOpenChat={() => setViewMode('chat')}
+              onOpenMeet={() => setViewMode('meet')}
+              onOpenPicker={() => setViewMode('picker')}
+              onOpenForms={() => setViewMode('forms')}
             />
           </main>
 
